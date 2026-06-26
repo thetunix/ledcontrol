@@ -1,310 +1,659 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ULTRA LED MASTER</title>
-    <style>
-        /* == OPTIMIZED DARK UI == */
-        :root { --primary: #2196F3; --bg: #121212; --glass: rgba(255, 255, 255, 0.08); }
-        body { 
-            background-color: var(--bg); color: white; 
-            font-family: 'Segoe UI', Roboto, sans-serif; 
-            text-align: center; padding: 15px; margin: 0;
-            -webkit-user-select: none; 
-            overscroll-behavior: none;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ULTRA LED MASTER</title>
+<style>
+:root{
+  --primary:#2196F3; --accent:#00E5FF; --bg:#0d0d10;
+  --glass:rgba(255,255,255,0.06); --glass-2:rgba(255,255,255,0.1);
+  --border:rgba(255,255,255,0.08); --txt:#fff; --muted:#7a7a85;
+  --ok:#4CAF50; --err:#F44336; --warn:#FFB300;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  background:radial-gradient(900px 500px at 50% -10%,rgba(33,150,243,.15),transparent 60%),var(--bg);
+  color:var(--txt); font-family:'Segoe UI',Roboto,sans-serif;
+  text-align:center; padding:0 14px 90px; margin:0;
+  -webkit-user-select:none; user-select:none; overscroll-behavior:none;
+  min-height:100vh;
+}
+::-webkit-scrollbar{width:0;background:transparent;}
 
-        h2 { font-weight: 200; letter-spacing: 2px; margin: 10px 0; font-size: 20px; }
-        #status { font-size: 13px; color: #666; margin-bottom: 15px; height: 18px; font-family: monospace;}
+/* Header */
+.topbar{position:sticky;top:0;z-index:30;padding:14px 0 8px;
+  background:linear-gradient(var(--bg),rgba(13,13,16,.85));backdrop-filter:blur(8px);}
+h2{font-weight:200;letter-spacing:3px;margin:0;font-size:22px;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+#status{font-size:12px;color:var(--muted);margin-top:4px;height:16px;font-family:monospace;}
 
-        /* Скроллбары скрываем для красоты */
-        ::-webkit-scrollbar { width: 0px; background: transparent; }
+/* Connect */
+.btn-connect{width:100%;padding:14px;font-size:16px;font-weight:700;color:#fff;
+  border:none;border-radius:14px;cursor:pointer;margin:8px 0 12px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  box-shadow:0 6px 24px rgba(33,150,243,.3);transition:.15s;}
+.btn-connect.connected{background:linear-gradient(135deg,#2e7d32,#66bb6a);box-shadow:0 6px 24px rgba(76,175,80,.3);}
+.btn-connect:active{transform:scale(.97);}
 
-        /* Контейнеры */
-        .control-group {
-            background: var(--glass);
-            border-radius: 18px;
-            padding: 15px;
-            margin-bottom: 12px;
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.05);
-        }
+button{border:none;border-radius:12px;cursor:pointer;color:#fff;font-weight:600;
+  font-size:14px;transition:transform .12s,opacity .12s;}
+button:active{transform:scale(.95);opacity:.85;}
 
-        /* Кнопки общие */
-        button { 
-            border: none; border-radius: 12px; cursor: pointer; 
-            color: white; font-weight: 600; font-size: 14px;
-            transition: all 0.15s; position: relative; overflow: hidden;
-        }
-        button:active { transform: scale(0.95); opacity: 0.8; }
+/* Cards */
+.control-group{background:var(--glass);border-radius:18px;padding:15px;margin-bottom:12px;
+  backdrop-filter:blur(12px);border:1px solid var(--border);text-align:left;}
+.section-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px 2px;}
 
-        /* Кнопка Connect */
-        .btn-connect { 
-            width: 100%; padding: 14px; 
-            background: linear-gradient(135deg, #2196F3, #00E5FF); 
-            box-shadow: 0 0 20px rgba(33, 150, 243, 0.2);
-            margin-bottom: 10px; font-size: 16px;
-        }
+/* Power row */
+.row{display:flex;gap:10px;align-items:center;}
+.btn-pwr{flex:1;padding:13px;}
+.btn-on{background:rgba(76,175,80,.85);}
+.btn-off{background:rgba(198,40,40,.85);}
 
-        /* Power & Brightness */
-        .row { display: flex; gap: 10px; align-items: center; }
-        .btn-pwr { flex: 1; padding: 12px; }
-        .btn-on { background: rgba(76, 175, 80, 0.8); }
-        .btn-off { background: rgba(198, 40, 40, 0.8); }
+/* Sliders */
+input[type=range]{width:100%;margin:6px 0;accent-color:var(--primary);height:6px;cursor:pointer;}
+input[type=range].r{accent-color:#ff5252;}
+input[type=range].g{accent-color:#69f0ae;}
+input[type=range].b{accent-color:#448aff;}
+input[type=range].temp{accent-color:#ffb300;}
+.label-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:6px 0 2px;}
 
-        /* Sliders */
-        input[type=range] { width: 100%; margin: 8px 0; accent-color: var(--primary); height: 5px; cursor: pointer;}
-        .label-row { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 5px; }
+/* Color picker */
+.color-picker-wrapper{display:flex;justify-content:center;gap:14px;align-items:center;margin:6px 0;}
+input[type=color]{border:none;width:56px;height:56px;background:none;padding:0;cursor:pointer;}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0;}
+input[type=color]::-webkit-color-swatch{border:none;border-radius:50%;border:3px solid #fff;}
+#hexInput{width:96px;background:#1c1c22;border:1px solid var(--border);color:#fff;
+  border-radius:10px;padding:8px;text-align:center;font-family:monospace;font-size:15px;}
+.preview-dot{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 16px;}
 
-        /* Color Picker & Saved */
-        .color-picker-wrapper { display: flex; justify-content: center; margin: 5px 0; }
-        input[type="color"] { border: none; width: 50px; height: 50px; background: none; padding: 0; }
-        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; border: 2px solid #fff; }
+.color-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px;}
+.color-btn{height:38px;border-radius:9px;font-size:10px;position:relative;}
+.color-btn.del::after{content:'×';position:absolute;top:-6px;right:-6px;width:16px;height:16px;
+  background:#000;color:#fff;border-radius:50%;font-size:12px;line-height:16px;}
+.btn-add{background:#26262e;border:1px dashed #555;font-size:22px;color:var(--muted);}
 
-        .color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
-        .color-btn { height: 40px; border-radius: 8px; font-size: 10px; }
-        .btn-add { background: #333; border: 1px dashed #666; font-size: 20px; color: #888; }
+/* Quick palette */
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:6px;}
+.swatch{height:30px;border-radius:8px;border:1px solid var(--border);}
 
-        /* --- Grid для анимаций --- */
-        .anim-title { text-align: left; font-size: 12px; color: #888; margin: 10px 0 5px 5px; text-transform: uppercase; }
-        .anim-grid { 
-            display: grid; grid-template-columns: 1fr 1fr; gap: 8px; 
-            max-height: 300px; overflow-y: auto; padding-bottom: 10px;
-        }
-        .mode-btn { 
-            padding: 12px 5px; background: #333; font-size: 12px; 
-            display: flex; align-items: center; justify-content: center; text-align: center;
-        }
-        .mode-hw { background: rgba(255, 255, 255, 0.05); border: 1px solid #444; }
-        .mode-sw { background: rgba(33, 150, 243, 0.1); border: 1px solid #2196F3; }
+/* Mode grid */
+.anim-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mode-btn{padding:12px 5px;font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;}
+.mode-hw{background:rgba(255,255,255,.05);border:1px solid #3a3a44;}
+.mode-sw{background:rgba(33,150,243,.12);border:1px solid var(--primary);}
+.mode-btn.active{outline:2px solid var(--accent);box-shadow:0 0 14px rgba(0,229,255,.4);}
 
-    </style>
+/* Scenes */
+.scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.scene{padding:20px 8px;border-radius:14px;font-size:14px;font-weight:700;color:#fff;border:none;
+  text-shadow:0 1px 6px rgba(0,0,0,.5);}
+
+/* DIY builder */
+.diy-colors{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.diy-chip{width:34px;height:34px;border-radius:9px;border:2px solid #fff;position:relative;}
+.diy-chip span{position:absolute;top:-7px;right:-7px;width:16px;height:16px;background:#000;
+  border-radius:50%;font-size:11px;line-height:16px;color:#fff;}
+
+/* Tabs */
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;
+  background:rgba(18,18,22,.92);backdrop-filter:blur(14px);border-top:1px solid var(--border);}
+.tab{flex:1;padding:9px 2px 8px;background:none;color:var(--muted);font-size:10px;font-weight:600;
+  display:flex;flex-direction:column;gap:3px;align-items:center;border-radius:0;}
+.tab .ic{font-size:20px;}
+.tab.active{color:var(--accent);}
+.page{display:none;}
+.page.active{display:block;animation:fade .25s;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* Toggle */
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.switch{position:relative;width:46px;height:26px;}
+.switch input{display:none;}
+.slider-sw{position:absolute;inset:0;background:#3a3a44;border-radius:26px;transition:.2s;}
+.slider-sw::before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+.switch input:checked + .slider-sw{background:var(--primary);}
+.switch input:checked + .slider-sw::before{transform:translateX(20px);}
+
+/* Timer */
+.timer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;}
+.timer-btn{padding:12px 4px;background:#26262e;border:1px solid var(--border);font-size:13px;}
+#timerInfo{font-size:13px;color:var(--warn);margin-top:10px;height:18px;}
+
+/* Toast */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(40px);
+  background:#1c1c22;color:#fff;padding:11px 18px;border-radius:30px;font-size:13px;
+  border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;
+  transition:.3s;z-index:60;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.mini{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;}
+.btn-soft{background:#26262e;border:1px solid var(--border);padding:12px;width:100%;margin-top:8px;}
+.power-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+</style>
 </head>
 <body>
 
-    <h2>ULTRA LED</h2>
-    <div id="status">🔴 Disconnected</div>
+<div class="topbar">
+  <h2>ULTRA LED</h2>
+  <div id="status">🔴 Не подключено</div>
+</div>
 
-    <button class="btn-connect" onclick="connect()">📡 ПОДКЛЮЧИТЬ</button>
+<button id="connectBtn" class="btn-connect" onclick="toggleConnect()">📡 ПОДКЛЮЧИТЬ</button>
 
-    <div class="control-group">
-        <div class="row">
-            <button class="btn-pwr btn-on" onclick="stopAnim(); sendCommand('01')">ВКЛ</button>
-            <button class="btn-pwr btn-off" onclick="stopAnim(); sendCommand('00')">ВЫКЛ</button>
-        </div>
-        <div class="row" style="margin-top:10px;">
-            <input type="range" min="1" max="100" value="100" oninput="setBrightness(this.value)">
-        </div>
+<!-- ==================== TAB: MAIN ==================== -->
+<div class="page active" id="page-main">
+  <div class="control-group">
+    <div class="row">
+      <button class="btn-pwr btn-on" onclick="power(true)">⏻ ВКЛ</button>
+      <button class="btn-pwr btn-off" onclick="power(false)">⭘ ВЫКЛ</button>
     </div>
+    <div class="label-row"><span>ЯРКОСТЬ</span><span id="brightVal">100%</span></div>
+    <input type="range" min="1" max="100" value="100" id="brightSlider" oninput="setBrightness(this.value)">
+  </div>
 
-    <div class="control-group">
-        <div class="color-picker-wrapper">
-            <input type="color" id="colorInput" value="#ff0000" oninput="stopAnim(); updateColor(this.value)">
-        </div>
-        <div class="color-grid" id="savedColors">
-            <button class="color-btn btn-add" onclick="saveCurrentColor()">+</button>
-        </div>
+  <div class="control-group">
+    <div class="section-title">Цвет</div>
+    <div class="color-picker-wrapper">
+      <input type="color" id="colorInput" value="#ff0000" oninput="pickColor(this.value)">
+      <input id="hexInput" value="#FF0000" maxlength="7" onchange="pickColor(this.value)">
+      <div class="preview-dot" id="previewDot"></div>
     </div>
+    <div class="label-row"><span style="color:#ff5252">R</span><span id="rVal">255</span></div>
+    <input type="range" class="r" min="0" max="255" value="255" id="rSlider" oninput="sliderColor()">
+    <div class="label-row"><span style="color:#69f0ae">G</span><span id="gVal">0</span></div>
+    <input type="range" class="g" min="0" max="255" value="0" id="gSlider" oninput="sliderColor()">
+    <div class="label-row"><span style="color:#448aff">B</span><span id="bVal">0</span></div>
+    <input type="range" class="b" min="0" max="255" value="0" id="bSlider" oninput="sliderColor()">
+    <div class="section-title" style="margin-top:14px">Быстрая палитра</div>
+    <div class="palette" id="palette"></div>
+  </div>
 
-    <div class="control-group">
-        <div class="label-row"><span>СКОРОСТЬ ЭФФЕКТОВ</span> <span id="speedVal">50%</span></div>
-        <input type="range" min="1" max="100" value="50" onchange="setSpeed(this.value)">
+  <div class="control-group">
+    <div class="section-title">🌡️ Температура белого</div>
+    <input type="range" class="temp" min="0" max="100" value="50" oninput="setWhiteTemp(this.value)">
+    <div class="label-row"><span>Тёплый</span><span>Холодный</span></div>
+  </div>
 
-        <div class="anim-title">⚡ Встроенные (Плавные)</div>
-        <div class="anim-grid">
-            <button class="mode-btn mode-hw" onclick="setMode(0x87)">🌈 7 Цветов (Резко)</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x88)">🌬️ 7 Цветов (Дыхание)</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x89)">🌈 RGB (Резко)</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x8A)">🌬️ RGB (Дыхание)</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x8B)">🎨 Mix (Резко)</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x8C)">🎨 Mix (Дыхание)</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x8D)">🔴 Красный пульс</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x8E)">🟢 Зеленый пульс</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x8F)">🔵 Синий пульс</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x90)">🟡 Желтый пульс</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x91)">🌊 Циан пульс</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x92)">🟣 Пурпур пульс</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x93)">⚪ Белый пульс</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x94)">🚦 R-G Перелив</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x95)">🚓 R-B Перелив</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x96)">🌍 G-B Перелив</button>
-            <button class="mode-btn mode-hw" onclick="setMode(0x97)">✨ Стробоскоп</button>
-        </div>
-
-        <div class="anim-title">📱 Программные (Умные)</div>
-        <div class="anim-grid">
-            <button class="mode-btn mode-sw" onclick="startAnim('police')">🚔 Полиция (Строб)</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('fire')">🔥 Огонь</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('xmas')">🎄 Новый Год</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('halloween')">🎃 Хэллоуин</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('traffic')">🚦 Светофор</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('disco')">💃 Диско Рандом</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('pastel')">🌸 Пастель</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('matrix')">💻 Матрица</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('love')">❤️ Романтика</button>
-            <button class="mode-btn mode-sw" onclick="startAnim('sunset')">🌅 Закат</button>
-        </div>
+  <div class="control-group">
+    <div class="section-title">⭐ Избранные цвета <span style="text-transform:none">(двойной тап — удалить)</span></div>
+    <div class="color-grid" id="savedColors">
+      <button class="color-btn btn-add" onclick="saveCurrentColor()">+</button>
     </div>
+  </div>
+</div>
 
-    <script>
-        let device, server, service, characteristic;
-        const serviceUUID = "0000fff0-0000-1000-8000-00805f9b34fb";
-        const charUUID = "0000fff3-0000-1000-8000-00805f9b34fb";
-        
-        let lastHex = "#ff0000";
-        let animInterval = null; // Для хранения таймера анимации
+<!-- ==================== TAB: EFFECTS ==================== -->
+<div class="page" id="page-fx">
+  <div class="control-group">
+    <div class="label-row"><span>СКОРОСТЬ ЭФФЕКТОВ</span><span id="speedVal">50%</span></div>
+    <input type="range" min="1" max="100" value="50" id="speedSlider" oninput="document.getElementById('speedVal').innerText=this.value+'%'" onchange="setSpeed(this.value)">
+  </div>
 
-        // --- CORE FUNCTIONS ---
-        window.onload = function() { renderSavedColors(); };
+  <div class="control-group">
+    <div class="section-title">⚡ Встроенные (чип ленты)</div>
+    <div class="anim-grid" id="hwGrid"></div>
+  </div>
 
-        async function connect() {
-            try {
-                updateStatus("Поиск...", "#fff");
-                device = await navigator.bluetooth.requestDevice({
-                    filters: [{ namePrefix: "ELK" }, { namePrefix: "BLEDOM" }, { namePrefix: "LED" }],
-                    optionalServices: [serviceUUID]
-                });
-                device.addEventListener('gattserverdisconnected', onDisconnected);
-                server = await device.gatt.connect();
-                service = await server.getPrimaryService(serviceUUID);
-                characteristic = await service.getCharacteristic(charUUID);
-                updateStatus("🟢 Подключено", "#4CAF50");
-                if(navigator.vibrate) navigator.vibrate(100);
-            } catch (error) {
-                updateStatus("Ошибка подключения", "#F44336");
-            }
-        }
+  <div class="control-group">
+    <div class="section-title">📱 Программные (умные)</div>
+    <div class="anim-grid" id="swGrid"></div>
+  </div>
 
-        function onDisconnected() { updateStatus("🔴 Отключено", "#666"); stopAnim(); }
-        function updateStatus(text, color) { const el = document.getElementById('status'); el.innerText = text; el.style.color = color; }
+  <div class="control-group">
+    <div class="section-title">🛠️ Свой эффект</div>
+    <div class="mini">Добавь цвета — лента будет плавно по ним переливаться.</div>
+    <div class="diy-colors" id="diyColors"></div>
+    <div class="row">
+      <input type="color" id="diyPick" value="#ff00ff">
+      <button class="btn-soft" style="margin:0" onclick="addDiyColor()">➕ Добавить цвет</button>
+    </div>
+    <div class="label-row" style="margin-top:12px"><span>СКОРОСТЬ ПЕРЕХОДА</span><span id="diySpeedVal">1.0с</span></div>
+    <input type="range" min="100" max="4000" value="1000" step="100" id="diySpeed" oninput="document.getElementById('diySpeedVal').innerText=(this.value/1000).toFixed(1)+'с'">
+    <button class="btn-soft" onclick="startDiy()">▶️ Запустить свой эффект</button>
+  </div>
+</div>
 
-        // Очередь команд (чтобы не спамить Bluetooth)
-        let isWriting = false;
-        async function write(data) {
-            if (!characteristic || isWriting) return;
-            isWriting = true;
-            try {
-                await characteristic.writeValue(new Uint8Array(data));
-            } catch (e) { console.log("E:", e); }
-            isWriting = false;
-        }
+<!-- ==================== TAB: MUSIC ==================== -->
+<div class="page" id="page-music">
+  <div class="control-group">
+    <div class="section-title">🎵 Музыкальный режим</div>
+    <div class="mini">Лента реагирует на звук с микрофона: бас управляет яркостью/цветом. Нужно разрешение на микрофон.</div>
+    <button class="btn-soft" id="musicBtn" onclick="toggleMusic()">🎤 Включить реакцию на звук</button>
+    <div class="label-row" style="margin-top:14px"><span>ЧУВСТВИТЕЛЬНОСТЬ</span><span id="sensVal">5</span></div>
+    <input type="range" min="1" max="10" value="5" id="sensSlider" oninput="document.getElementById('sensVal').innerText=this.value">
+    <div class="section-title" style="margin-top:14px">Режим визуализации</div>
+    <div class="row">
+      <button class="mode-btn mode-sw" onclick="setMusicMode('rainbow',this)">🌈 Радуга по басу</button>
+      <button class="mode-btn mode-sw" onclick="setMusicMode('pulse',this)">💓 Пульс цвета</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="mode-btn mode-sw" onclick="setMusicMode('strobe',this)">⚡ Бит‑строб</button>
+      <button class="mode-btn mode-sw" onclick="setMusicMode('fire',this)">🔥 Энергия</button>
+    </div>
+    <div id="level" style="height:8px;border-radius:4px;background:#26262e;margin-top:16px;overflow:hidden">
+      <div id="levelBar" style="height:100%;width:0;background:linear-gradient(90deg,#4CAF50,#FFB300,#F44336);transition:width .05s"></div>
+    </div>
+  </div>
+</div>
 
-        // --- COMMANDS ---
-        async function sendCommand(type) {
-            let val = type === '01' ? 1 : 0;
-            await write([0x7E, 0x00, 0x04, val, 0x00, 0x00, 0x00, 0x00, 0xEF]);
-        }
+<!-- ==================== TAB: SCENES ==================== -->
+<div class="page" id="page-scenes">
+  <div class="control-group">
+    <div class="section-title">🎬 Сцены (атмосфера)</div>
+    <div class="scene-grid" id="sceneGrid"></div>
+  </div>
+  <div class="control-group">
+    <div class="section-title">🌅 Будильник‑рассвет</div>
+    <div class="mini">Плавное разгорание от тёмного к яркому за выбранное время.</div>
+    <div class="label-row" style="margin-top:8px"><span>ДЛИТЕЛЬНОСТЬ</span><span id="sunriseVal">5 мин</span></div>
+    <input type="range" min="1" max="60" value="5" id="sunriseDur" oninput="document.getElementById('sunriseVal').innerText=this.value+' мин'">
+    <button class="btn-soft" onclick="startSunrise()">🌄 Запустить рассвет</button>
+  </div>
+</div>
 
-        async function setBrightness(val) {
-            await write([0x7E, 0x00, 0x01, parseInt(val), 0x00, 0x00, 0x00, 0x00, 0xEF]);
-        }
+<!-- ==================== TAB: SETTINGS ==================== -->
+<div class="page" id="page-settings">
+  <div class="control-group">
+    <div class="section-title">⏱️ Таймер сна (авто‑выкл)</div>
+    <div class="timer-grid">
+      <button class="timer-btn" onclick="setSleepTimer(15)">15м</button>
+      <button class="timer-btn" onclick="setSleepTimer(30)">30м</button>
+      <button class="timer-btn" onclick="setSleepTimer(60)">1ч</button>
+      <button class="timer-btn" onclick="setSleepTimer(0)">Стоп</button>
+    </div>
+    <div id="timerInfo"></div>
+  </div>
 
-        async function setSpeed(val) {
-            document.getElementById('speedVal').innerText = val + "%";
-            await write([0x7E, 0x00, 0x02, parseInt(val), 0x00, 0x00, 0x00, 0x00, 0xEF]);
-        }
+  <div class="control-group">
+    <div class="section-title">⚙️ Настройки</div>
+    <div class="toggle-row">
+      <span>Вибрация (haptics)</span>
+      <label class="switch"><input type="checkbox" id="setHaptic" checked onchange="saveSettings()"><span class="slider-sw"></span></label>
+    </div>
+    <div class="toggle-row">
+      <span>Авто‑переподключение</span>
+      <label class="switch"><input type="checkbox" id="setReconnect" checked onchange="saveSettings()"><span class="slider-sw"></span></label>
+    </div>
+    <div class="toggle-row">
+      <span>Запоминать состояние</span>
+      <label class="switch"><input type="checkbox" id="setPersist" checked onchange="saveSettings()"><span class="slider-sw"></span></label>
+    </div>
+  </div>
 
-        async function updateColor(hex) {
-            lastHex = hex;
-            let r = parseInt(hex.substring(1, 3), 16);
-            let g = parseInt(hex.substring(3, 5), 16);
-            let b = parseInt(hex.substring(5, 7), 16);
-            await write([0x7E, 0x00, 0x05, 0x03, r, g, b, 0x00, 0xEF]);
-        }
+  <div class="control-group">
+    <div class="section-title">ℹ️ Устройство</div>
+    <div class="mini" id="devInfo">Нет подключения.</div>
+    <button class="btn-soft" onclick="resetAll()">🗑️ Сбросить избранное и настройки</button>
+  </div>
+</div>
 
-        // Встроенные режимы чипа
-        async function setMode(modeByte) {
-            stopAnim(); // Остановить программные анимации
-            await write([0x7E, 0x00, 0x03, modeByte, 0x03, 0x00, 0x00, 0x00, 0xEF]);
-        }
+<!-- ==================== TAB BAR ==================== -->
+<div class="tabbar">
+  <button class="tab active" data-tab="main" onclick="showTab('main',this)"><span class="ic">🎨</span>Главная</button>
+  <button class="tab" data-tab="fx" onclick="showTab('fx',this)"><span class="ic">✨</span>Эффекты</button>
+  <button class="tab" data-tab="music" onclick="showTab('music',this)"><span class="ic">🎵</span>Музыка</button>
+  <button class="tab" data-tab="scenes" onclick="showTab('scenes',this)"><span class="ic">🎬</span>Сцены</button>
+  <button class="tab" data-tab="settings" onclick="showTab('settings',this)"><span class="ic">⚙️</span>Ещё</button>
+</div>
 
-        // --- SOFTWARE ANIMATIONS ENGINE ---
-        function stopAnim() {
-            if (animInterval) clearInterval(animInterval);
-            animInterval = null;
-        }
+<div id="toast"></div>
 
-        async function startAnim(type) {
-            stopAnim(); // Сброс старой
-            let step = 0;
-            
-            const animations = {
-                'police':  { delay: 150, frames: ["#ff0000", "#0000ff", "#ff0000", "#0000ff", "#000000", "#000000"] },
-                'fire':    { delay: 200, frames: ["#ff0000", "#ff3300", "#ff6600", "#ff4500", "#ff0000"] }, // Рандом будет в логике
-                'xmas':    { delay: 1000, frames: ["#ff0000", "#00ff00"] },
-                'halloween': { delay: 1000, frames: ["#ff6600", "#800080"] },
-                'traffic': { delay: 1500, frames: ["#ff0000", "#ffff00", "#00ff00"] },
-                'disco':   { delay: 150, frames: [] }, // Random logic
-                'pastel':  { delay: 2000, frames: ["#ffb3ba", "#ffdfba", "#ffffba", "#baffc9", "#bae1ff"] },
-                'matrix':  { delay: 100, frames: ["#00ff00", "#00cc00", "#003300", "#000000"] },
-                'love':    { delay: 2000, frames: ["#ff0000", "#ff0066", "#ff00cc"] },
-                'sunset':  { delay: 3000, frames: ["#ff4500", "#ff8c00", "#ffd700", "#8a2be2"] },
-            };
+<script>
+/* ====================== STATE & PROTOCOL ====================== */
+let device, server, service, characteristic;
+const serviceUUID = "0000fff0-0000-1000-8000-00805f9b34fb";
+const charUUID    = "0000fff3-0000-1000-8000-00805f9b34fb";
 
-            let anim = animations[type];
-            if(!anim) return;
+let lastHex = "#ff0000";
+let animInterval = null;
+let activeModeBtn = null;
+let sleepTimer = null, sleepCountdown = null;
+let settings = { haptic:true, reconnect:true, persist:true };
 
-            animInterval = setInterval(async () => {
-                let color;
-                
-                // Спец логика для рандома
-                if (type === 'fire') {
-                    // Имитация огня (от красного к желтому рандомно)
-                    let r = 200 + Math.floor(Math.random() * 55);
-                    let g = Math.floor(Math.random() * 100);
-                    color = rgbToHex(r, g, 0);
-                } 
-                else if (type === 'disco') {
-                    // Полный рандом
-                    color = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
-                }
-                else {
-                    // Обычный перебор кадров
-                    color = anim.frames[step % anim.frames.length];
-                    step++;
-                }
+/* command queue so we never spam BLE */
+let queue = [], sending = false;
+function enqueue(data){ queue.push(data); flush(); }
+async function flush(){
+  if(sending || !characteristic) return;
+  sending = true;
+  while(queue.length){
+    const data = queue.shift();
+    try{ await characteristic.writeValue(new Uint8Array(data)); }
+    catch(e){ console.log('BLE write err',e); }
+    await new Promise(r=>setTimeout(r,18));
+  }
+  sending = false;
+}
 
-                await updateColor(color);
+/* ====================== CONNECTION ====================== */
+async function toggleConnect(){
+  if(server && server.connected){ device.gatt.disconnect(); return; }
+  await connect();
+}
+async function connect(){
+  if(!navigator.bluetooth){ toast('Web Bluetooth не поддерживается этим браузером'); return; }
+  try{
+    updateStatus("🔍 Поиск...", "#fff");
+    device = await navigator.bluetooth.requestDevice({
+      filters:[{namePrefix:"ELK"},{namePrefix:"BLEDOM"},{namePrefix:"LED"},{namePrefix:"MELK"}],
+      optionalServices:[serviceUUID]
+    });
+    device.addEventListener('gattserverdisconnected', onDisconnected);
+    await doGatt();
+  }catch(e){ updateStatus("❌ Ошибка подключения", "var(--err)"); }
+}
+async function doGatt(){
+  server = await device.gatt.connect();
+  service = await server.getPrimaryService(serviceUUID);
+  characteristic = await service.getCharacteristic(charUUID);
+  updateStatus("🟢 Подключено: "+(device.name||'LED'), "var(--ok)");
+  document.getElementById('connectBtn').classList.add('connected');
+  document.getElementById('connectBtn').innerText = "🔌 ОТКЛЮЧИТЬ";
+  document.getElementById('devInfo').innerText = "Имя: "+(device.name||'—')+"  •  ID: "+(device.id||'—');
+  haptic(60); toast('Подключено к '+(device.name||'ленте'));
+  if(settings.persist) restoreState();
+}
+async function onDisconnected(){
+  updateStatus("🔴 Отключено", "var(--muted)");
+  document.getElementById('connectBtn').classList.remove('connected');
+  document.getElementById('connectBtn').innerText = "📡 ПОДКЛЮЧИТЬ";
+  stopAnim(); stopMusic();
+  if(settings.reconnect && device){
+    updateStatus("♻️ Переподключение...", "var(--warn)");
+    for(let i=0;i<5;i++){
+      try{ await doGatt(); return; }catch(e){ await new Promise(r=>setTimeout(r,1500)); }
+    }
+    updateStatus("🔴 Не удалось переподключиться", "var(--err)");
+  }
+}
+function updateStatus(t,c){ const e=document.getElementById('status'); e.innerText=t; e.style.color=c; }
 
-            }, anim.delay);
-        }
+/* ====================== COMMANDS ====================== */
+function power(on){ stopAnim(); enqueue([0x7E,0x00,0x04,on?1:0,0x00,0x00,0x00,0x00,0xEF]); haptic(20); if(settings.persist) saveState(); }
+function setBrightness(val){
+  document.getElementById('brightVal').innerText = val+"%";
+  enqueue([0x7E,0x00,0x01,parseInt(val),0x00,0x00,0x00,0x00,0xEF]);
+  if(settings.persist) saveState();
+}
+function setSpeed(val){ enqueue([0x7E,0x00,0x02,parseInt(val),0x00,0x00,0x00,0x00,0xEF]); if(settings.persist) saveState(); }
+function sendColor(r,g,b){ enqueue([0x7E,0x00,0x05,0x03,r,g,b,0x00,0xEF]); }
+function setMode(modeByte,btn){
+  stopAnim(); stopMusic();
+  enqueue([0x7E,0x00,0x03,modeByte,0x03,0x00,0x00,0x00,0xEF]);
+  setActiveBtn(btn); haptic(15);
+}
 
-        function rgbToHex(r, g, b) {
-            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
-        }
+/* ====================== COLOR HELPERS ====================== */
+function hexToRgb(h){ return { r:parseInt(h.substr(1,2),16), g:parseInt(h.substr(3,2),16), b:parseInt(h.substr(5,2),16) }; }
+function rgbToHex(r,g,b){ return "#"+[r,g,b].map(x=>Math.max(0,Math.min(255,x|0)).toString(16).padStart(2,'0')).join(''); }
 
-        // --- SAVED COLORS ---
-        function saveCurrentColor() {
-            let colors = JSON.parse(localStorage.getItem('myColors') || "[]");
-            if (!colors.includes(lastHex)) {
-                colors.push(lastHex);
-                localStorage.setItem('myColors', JSON.stringify(colors));
-                renderSavedColors();
-            }
-        }
+function applyColor(hex){
+  hex = hex.toLowerCase();
+  lastHex = hex;
+  const {r,g,b} = hexToRgb(hex);
+  document.getElementById('colorInput').value = hex;
+  document.getElementById('hexInput').value = hex.toUpperCase();
+  document.getElementById('rSlider').value = r; document.getElementById('rVal').innerText = r;
+  document.getElementById('gSlider').value = g; document.getElementById('gVal').innerText = g;
+  document.getElementById('bSlider').value = b; document.getElementById('bVal').innerText = b;
+  const dot = document.getElementById('previewDot'); dot.style.background = hex; dot.style.boxShadow = '0 0 16px '+hex;
+  sendColor(r,g,b);
+}
+function pickColor(v){ if(!/^#[0-9a-fA-F]{6}$/.test(v)) return; stopAnim(); stopMusic(); applyColor(v); clearActiveBtn(); if(settings.persist) saveState(); }
+function sliderColor(){
+  stopAnim(); stopMusic(); clearActiveBtn();
+  const r=+document.getElementById('rSlider').value, g=+document.getElementById('gSlider').value, b=+document.getElementById('bSlider').value;
+  document.getElementById('rVal').innerText=r; document.getElementById('gVal').innerText=g; document.getElementById('bVal').innerText=b;
+  applyColor(rgbToHex(r,g,b));
+  if(settings.persist) saveState();
+}
+function setWhiteTemp(v){
+  stopAnim(); stopMusic(); clearActiveBtn();
+  const t=v/100; const r=255, g=Math.round(180+75*t), b=Math.round(107+148*t);
+  applyColor(rgbToHex(r,g,b));
+}
 
-        function renderSavedColors() {
-            const container = document.getElementById('savedColors');
-            container.innerHTML = '<button class="color-btn btn-add" onclick="saveCurrentColor()">+</button>';
-            let colors = JSON.parse(localStorage.getItem('myColors') || "[]");
-            colors.forEach(color => {
-                let btn = document.createElement('button');
-                btn.className = 'color-btn';
-                btn.style.backgroundColor = color;
-                btn.onclick = () => { document.getElementById('colorInput').value = color; stopAnim(); updateColor(color); };
-                btn.ondblclick = () => { removeColor(color); };
-                container.insertBefore(btn, container.lastElementChild);
-            });
-        }
+/* ====================== QUICK PALETTE ====================== */
+const PALETTE = ["#ff0000","#ff7f00","#ffff00","#00ff00","#00ffff","#0000ff","#8b00ff","#ff00ff",
+  "#ffffff","#ffd9a0","#a0d8ff","#ff80ab","#76ff03","#ff6d00","#1de9b6","#d500f9"];
+function renderPalette(){
+  const p=document.getElementById('palette'); p.innerHTML='';
+  PALETTE.forEach(c=>{ const b=document.createElement('button'); b.className='swatch'; b.style.background=c;
+    b.onclick=()=>{ stopAnim(); stopMusic(); applyColor(c); clearActiveBtn(); }; p.appendChild(b); });
+}
 
-        function removeColor(c) {
-            if(!confirm("Удалить?")) return;
-            let colors = JSON.parse(localStorage.getItem('myColors') || "[]");
-            localStorage.setItem('myColors', JSON.stringify(colors.filter(x => x !== c)));
-            renderSavedColors();
-        }
-    </script>
+/* ====================== SAVED COLORS ====================== */
+function saveCurrentColor(){
+  let c=JSON.parse(localStorage.getItem('myColors')||"[]");
+  if(!c.includes(lastHex)){ c.push(lastHex); localStorage.setItem('myColors',JSON.stringify(c)); renderSaved(); toast('Цвет сохранён'); }
+}
+function renderSaved(){
+  const cont=document.getElementById('savedColors');
+  cont.innerHTML='<button class="color-btn btn-add" onclick="saveCurrentColor()">+</button>';
+  JSON.parse(localStorage.getItem('myColors')||"[]").forEach(color=>{
+    const b=document.createElement('button'); b.className='color-btn'; b.style.background=color;
+    b.onclick=()=>{ stopAnim(); stopMusic(); applyColor(color); clearActiveBtn(); };
+    b.ondblclick=()=>removeColor(color);
+    cont.insertBefore(b,cont.lastElementChild);
+  });
+}
+function removeColor(c){
+  if(!confirm("Удалить цвет?")) return;
+  let arr=JSON.parse(localStorage.getItem('myColors')||"[]");
+  localStorage.setItem('myColors',JSON.stringify(arr.filter(x=>x!==c))); renderSaved();
+}
+
+/* ====================== HARDWARE MODES ====================== */
+const HW_MODES=[
+  [0x87,"🌈 7 цветов (резко)"],[0x88,"🌬️ 7 цветов (дыхание)"],[0x89,"🌈 RGB (резко)"],[0x8A,"🌬️ RGB (дыхание)"],
+  [0x8B,"🎨 Mix (резко)"],[0x8C,"🎨 Mix (дыхание)"],[0x8D,"🔴 Красный пульс"],[0x8E,"🟢 Зелёный пульс"],
+  [0x8F,"🔵 Синий пульс"],[0x90,"🟡 Жёлтый пульс"],[0x91,"🌊 Циан пульс"],[0x92,"🟣 Пурпур пульс"],
+  [0x93,"⚪ Белый пульс"],[0x94,"🚦 R‑G перелив"],[0x95,"🚓 R‑B перелив"],[0x96,"🌍 G‑B перелив"],[0x97,"✨ Стробоскоп"]
+];
+function renderHw(){
+  const g=document.getElementById('hwGrid'); g.innerHTML='';
+  HW_MODES.forEach(([byte,label])=>{ const b=document.createElement('button'); b.className='mode-btn mode-hw';
+    b.innerText=label; b.onclick=()=>setMode(byte,b); g.appendChild(b); });
+}
+
+/* ====================== SOFTWARE ANIMATIONS ====================== */
+const SW_ANIMS={
+  police:{label:"🚔 Полиция",delay:130,frames:["#ff0000","#ff0000","#000000","#0000ff","#0000ff","#000000"]},
+  fire:{label:"🔥 Огонь",delay:120,fn:()=>rgbToHex(200+(Math.random()*55|0),(Math.random()*90|0),0)},
+  ocean:{label:"🌊 Океан",delay:1400,frames:["#001f7f","#0050ff","#00bfff","#00ffd0"]},
+  xmas:{label:"🎄 Новый год",delay:900,frames:["#ff0000","#00ff00","#ffffff"]},
+  halloween:{label:"🎃 Хэллоуин",delay:900,frames:["#ff6600","#800080","#39ff14"]},
+  traffic:{label:"🚦 Светофор",delay:1400,frames:["#ff0000","#ffff00","#00ff00"]},
+  disco:{label:"💃 Диско",delay:140,fn:()=>'#'+(Math.random()*16777215|0).toString(16).padStart(6,'0')},
+  pastel:{label:"🌸 Пастель",delay:1800,frames:["#ffb3ba","#ffdfba","#ffffba","#baffc9","#bae1ff"]},
+  matrix:{label:"💻 Матрица",delay:110,frames:["#00ff00","#00cc00","#003300","#000000"]},
+  love:{label:"❤️ Романтика",delay:1800,frames:["#ff0000","#ff0066","#ff00cc"]},
+  sunset:{label:"🌅 Закат",delay:2600,frames:["#ff4500","#ff8c00","#ffd700","#8a2be2"]},
+  rainbow:{label:"🌈 Радуга (плавно)",delay:60,rainbow:true},
+  storm:{label:"⛈️ Гроза",delay:90,fn:()=>Math.random()>0.85?"#ffffff":"#0a0a2a"},
+  candle:{label:"🕯️ Свеча",delay:130,fn:()=>{const f=180+(Math.random()*75|0);return rgbToHex(f,(f*0.55)|0,10);}},
+  forest:{label:"🌲 Лес",delay:1600,frames:["#0b6623","#3cb043","#9acd32","#228b22"]},
+  neon:{label:"🟪 Неон",delay:300,frames:["#ff00ff","#00ffff","#ffff00","#ff0080"]}
+};
+function renderSw(){
+  const g=document.getElementById('swGrid'); g.innerHTML='';
+  Object.keys(SW_ANIMS).forEach(key=>{ const b=document.createElement('button'); b.className='mode-btn mode-sw';
+    b.innerText=SW_ANIMS[key].label; b.onclick=()=>startAnim(key,b); g.appendChild(b); });
+}
+function stopAnim(){ if(animInterval) clearInterval(animInterval); animInterval=null; }
+function startAnim(type,btn){
+  stopAnim(); stopMusic(); setActiveBtn(btn);
+  const a=SW_ANIMS[type]; if(!a) return; let step=0, hue=0;
+  animInterval=setInterval(()=>{
+    let color;
+    if(a.rainbow){ hue=(hue+8)%360; color=hslToHex(hue,100,50); }
+    else if(a.fn){ color=a.fn(); }
+    else { color=a.frames[step%a.frames.length]; step++; }
+    const {r,g,b}=hexToRgb(color); sendColor(r,g,b);
+  }, a.delay);
+}
+function hslToHex(h,s,l){ s/=100;l/=100; const k=n=>(n+h/30)%12; const a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return rgbToHex(Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)); }
+
+/* ====================== DIY BUILDER ====================== */
+let diyColors=["#ff0000","#00ff00","#0000ff"];
+function renderDiy(){
+  const c=document.getElementById('diyColors'); c.innerHTML='';
+  diyColors.forEach((col,i)=>{ const d=document.createElement('div'); d.className='diy-chip'; d.style.background=col;
+    const x=document.createElement('span'); x.innerText='×'; x.onclick=()=>{ diyColors.splice(i,1); renderDiy(); };
+    d.appendChild(x); c.appendChild(d); });
+}
+function addDiyColor(){ diyColors.push(document.getElementById('diyPick').value); renderDiy(); }
+function startDiy(){
+  if(diyColors.length<1){ toast('Добавь хотя бы один цвет'); return; }
+  stopAnim(); stopMusic(); clearActiveBtn();
+  const delay=+document.getElementById('diySpeed').value; let step=0;
+  animInterval=setInterval(()=>{ const {r,g,b}=hexToRgb(diyColors[step%diyColors.length]); sendColor(r,g,b); step++; }, delay);
+  toast('Свой эффект запущен');
+}
+
+/* ====================== SCENES ====================== */
+const SCENES=[
+  {name:"📖 Чтение",bg:"#caa472",color:"#ffd9a0",bright:90},
+  {name:"🎬 Кино",bg:"#1a237e",color:"#3949ab",bright:25},
+  {name:"🛋️ Релакс",bg:"#6a1b9a",color:"#ab47bc",bright:45},
+  {name:"💪 Энергия",bg:"#00bfa5",color:"#1de9b6",bright:100},
+  {name:"😴 Ночник",bg:"#4e342e",color:"#ff7043",bright:8},
+  {name:"🎉 Вечеринка",bg:"#d500f9",color:"#e040fb",anim:"disco"},
+  {name:"🌿 Природа",bg:"#2e7d32",color:"#66bb6a",anim:"forest"},
+  {name:"❄️ Холод",bg:"#0277bd",color:"#4fc3f7",bright:80}
+];
+function renderScenes(){
+  const g=document.getElementById('sceneGrid'); g.innerHTML='';
+  SCENES.forEach(s=>{ const b=document.createElement('button'); b.className='scene'; b.style.background=s.bg; b.innerText=s.name;
+    b.onclick=()=>applyScene(s); g.appendChild(b); });
+}
+function applyScene(s){
+  stopAnim(); stopMusic(); clearActiveBtn();
+  if(s.bright!=null){ const sl=document.getElementById('brightSlider'); sl.value=s.bright; setBrightness(s.bright); }
+  if(s.anim){ startAnim(s.anim,null); }
+  else { applyColor(s.color); }
+  haptic(20); toast('Сцена: '+s.name);
+}
+
+/* ====================== SUNRISE ====================== */
+function startSunrise(){
+  stopAnim(); stopMusic();
+  const mins=+document.getElementById('sunriseDur').value; const steps=100; const interval=mins*60*1000/steps;
+  let i=0;
+  power(true);
+  toast('Рассвет на '+mins+' мин запущен');
+  animInterval=setInterval(()=>{
+    i++; const t=i/steps;
+    const r=Math.round(40+215*t), g=Math.round(10+170*t), b=Math.round(0+120*t);
+    sendColor(r,g,b);
+    const br=Math.max(1,Math.round(t*100)); const sl=document.getElementById('brightSlider'); sl.value=br; document.getElementById('brightVal').innerText=br+'%';
+    enqueue([0x7E,0x00,0x01,br,0x00,0x00,0x00,0x00,0xEF]);
+    if(i>=steps){ stopAnim(); toast('Доброе утро! ☀️'); }
+  }, interval);
+}
+
+/* ====================== MUSIC / SOUND REACTIVE ====================== */
+let audioCtx, analyser, micStream, musicRAF, musicMode='rainbow', musicHue=0;
+async function toggleMusic(){
+  if(micStream){ stopMusic(); return; }
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=audioCtx.createMediaStreamSource(micStream);
+    analyser=audioCtx.createAnalyser(); analyser.fftSize=256; src.connect(analyser);
+    document.getElementById('musicBtn').innerText="🛑 Выключить реакцию";
+    stopAnim(); clearActiveBtn(); toast('Музыкальный режим включён'); musicLoop();
+  }catch(e){ toast('Нет доступа к микрофону'); }
+}
+function stopMusic(){
+  if(musicRAF) cancelAnimationFrame(musicRAF); musicRAF=null;
+  if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
+  if(audioCtx){ audioCtx.close(); audioCtx=null; }
+  const btn=document.getElementById('musicBtn'); if(btn) btn.innerText="🎤 Включить реакцию на звук";
+  const lb=document.getElementById('levelBar'); if(lb) lb.style.width='0';
+}
+function setMusicMode(m,btn){ musicMode=m; document.querySelectorAll('#page-music .mode-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
+let lastBeat=0;
+function musicLoop(){
+  if(!analyser) return;
+  const data=new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data);
+  const bass=(data[1]+data[2]+data[3]+data[4])/4;
+  const sens=+document.getElementById('sensSlider').value;
+  const level=Math.min(255,bass*sens/3);
+  document.getElementById('levelBar').style.width=(level/255*100)+'%';
+  const norm=level/255;
+  if(musicMode==='rainbow'){ musicHue=(musicHue+norm*25)%360; const {r,g,b}=hexToRgb(hslToHex(musicHue,100,Math.max(10,norm*60))); throttleColor(r,g,b); }
+  else if(musicMode==='pulse'){ const base=hexToRgb(lastHex); throttleColor(base.r*norm|0,base.g*norm|0,base.b*norm|0); }
+  else if(musicMode==='strobe'){ const now=Date.now(); if(norm>0.6 && now-lastBeat>120){ lastBeat=now; throttleColor(255,255,255);} else if(now-lastBeat>60){ throttleColor(0,0,0);} }
+  else if(musicMode==='fire'){ throttleColor(Math.min(255,150+norm*105)|0,(norm*120)|0,0); }
+  musicRAF=requestAnimationFrame(musicLoop);
+}
+let lastSend=0;
+function throttleColor(r,g,b){ const now=Date.now(); if(now-lastSend<45) return; lastSend=now; sendColor(r,g,b); }
+
+/* ====================== SLEEP TIMER ====================== */
+function setSleepTimer(mins){
+  if(sleepTimer) clearTimeout(sleepTimer); if(sleepCountdown) clearInterval(sleepCountdown);
+  if(mins===0){ document.getElementById('timerInfo').innerText=''; toast('Таймер отменён'); return; }
+  let remaining=mins*60;
+  const info=document.getElementById('timerInfo');
+  const tick=()=>{ const m=Math.floor(remaining/60), s=remaining%60; info.innerText=`💤 Выключится через ${m}:${s.toString().padStart(2,'0')}`; };
+  tick();
+  sleepCountdown=setInterval(()=>{ remaining--; tick(); if(remaining<=0) clearInterval(sleepCountdown); },1000);
+  sleepTimer=setTimeout(()=>{ power(false); stopAnim(); stopMusic(); info.innerText='✅ Лента выключена'; toast('Таймер сработал — выключено'); }, mins*60*1000);
+  toast('Таймер на '+mins+' мин установлен');
+}
+
+/* ====================== UI HELPERS ====================== */
+function showTab(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setActiveBtn(btn){ clearActiveBtn(); activeModeBtn=btn; if(btn) btn.classList.add('active'); }
+function clearActiveBtn(){ if(activeModeBtn) activeModeBtn.classList.remove('active'); activeModeBtn=null; }
+function haptic(ms){ if(settings.haptic && navigator.vibrate) navigator.vibrate(ms); }
+let toastT=null;
+function toast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.classList.add('show');
+  if(toastT) clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ====================== PERSISTENCE ====================== */
+function saveSettings(){
+  settings={ haptic:document.getElementById('setHaptic').checked,
+    reconnect:document.getElementById('setReconnect').checked,
+    persist:document.getElementById('setPersist').checked };
+  localStorage.setItem('ledSettings',JSON.stringify(settings));
+}
+function loadSettings(){
+  const s=JSON.parse(localStorage.getItem('ledSettings')||'null'); if(s){ settings=s;
+    document.getElementById('setHaptic').checked=s.haptic;
+    document.getElementById('setReconnect').checked=s.reconnect;
+    document.getElementById('setPersist').checked=s.persist; }
+}
+function saveState(){ localStorage.setItem('ledState',JSON.stringify({ hex:lastHex, bright:document.getElementById('brightSlider').value })); }
+function restoreState(){
+  const st=JSON.parse(localStorage.getItem('ledState')||'null'); if(!st) return;
+  if(st.bright){ document.getElementById('brightSlider').value=st.bright; setBrightness(st.bright); }
+  if(st.hex) applyColor(st.hex);
+}
+function resetAll(){
+  if(!confirm('Сбросить избранные цвета и настройки?')) return;
+  localStorage.removeItem('myColors'); localStorage.removeItem('ledState');
+  renderSaved(); toast('Сброшено');
+}
+
+/* ====================== INIT ====================== */
+window.onload=function(){
+  loadSettings(); renderPalette(); renderSaved(); renderHw(); renderSw(); renderDiy(); renderScenes();
+  applyColor(lastHex);
+};
+</script>
 </body>
 </html>
